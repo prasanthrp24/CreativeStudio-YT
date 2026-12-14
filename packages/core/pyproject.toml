@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "creatorstudio-core"
+version = "0.1.0"
+description = "Shared configuration, logging and workspace utilities for CreatorStudio AI."
+requires-python = ">=3.12"
+dependencies = [
+  "pydantic>=2.10,<3",
+  "pydantic-settings>=2.7,<3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/creatorstudio_core"]

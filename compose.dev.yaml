@@ -1,0 +1,20 @@
+# Optional: Vite dev server with hot reload instead of nginx.
+#   docker compose -f compose.yaml -f compose.dev.yaml up --build
+# Uses more memory (~300 MB) than the default nginx web container.
+
+services:
+  web:
+    build:
+      target: dev
+    image: creatorstudio-web:dev
+    environment:
+      DEV_API_PROXY_TARGET: http://api:8000
+      # File change events don't cross the macOS -> VM mount; poll instead.
+      DEV_WATCH_POLLING: "true"
+    volumes:
+      - ./apps/web/src:/app/src:ro
+      - ./apps/web/public:/app/public:ro
+      - ./apps/web/index.html:/app/index.html:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+    mem_limit: 512m

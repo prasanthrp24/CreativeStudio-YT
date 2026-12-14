@@ -1,0 +1,5 @@
+# Test and lint tools. Constrained by the runtime lock so versions match.
+-c runtime.lock
+pytest>=8,<10
+httpx>=0.28,<1
+ruff>=0.9,<1

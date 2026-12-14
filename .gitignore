@@ -1,0 +1,48 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+!apps/web/.env.example
+
+# Local workspace and generated media (never commit; see docs/adr/0003)
+workspace/
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+
+# Model weights
+*.safetensors
+*.gguf
+*.ckpt
+*.onnx
+*.pt
+*.bin
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+
+# OS / editors
+.DS_Store
+*.icloud
+.idea/
+*.swp

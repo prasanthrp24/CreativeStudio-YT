@@ -1,0 +1,23 @@
+# Secrets, VCS, caches and generated output never enter an image.
+.git
+.env
+.env.*
+!.env.example
+workspace
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/.venv
+**/*.egg-info
+**/node_modules
+**/dist
+**/coverage
+**/.DS_Store
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.safetensors
+*.gguf
+*.ckpt

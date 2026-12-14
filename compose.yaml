@@ -1,0 +1,110 @@
+# CreatorStudio AI local stack.
+#   docker compose up --build        start web, api and worker
+#   make test                        run lint and unit tests in containers
+# Ports are bound to 127.0.0.1 only. Memory limits suit an 8 GB machine.
+
+name: creatorstudio
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-python-service: &python-service
+  build:
+    context: .
+    dockerfile: infra/docker/python.Dockerfile
+    target: runtime
+  image: creatorstudio-python:local
+  init: true
+  restart: unless-stopped
+  logging: *logging
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    CS_WORKSPACE_DIR: /workspace
+  volumes:
+    - type: bind
+      # Host folder that keeps projects and media across restarts.
+      # Default is outside iCloud Drive; override with CS_HOST_WORKSPACE_DIR in .env.
+      source: ${CS_HOST_WORKSPACE_DIR:-${HOME}/CreatorStudio/workspace}
+      target: /workspace
+      bind:
+        create_host_path: true
+
+services:
+  api:
+    <<: *python-service
+    command: ["python", "-m", "creatorstudio_api"]
+    environment:
+      CS_WORKSPACE_DIR: /workspace
+      CS_API_HOST: 0.0.0.0
+      CS_API_PORT: "8000"
+    ports:
+      - "127.0.0.1:${CS_HOST_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-m", "creatorstudio_api.healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    mem_limit: 384m
+
+  worker:
+    <<: *python-service
+    command: ["python", "-m", "creatorstudio_worker"]
+    healthcheck:
+      test: ["CMD", "python", "-m", "creatorstudio_worker.healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    stop_grace_period: 15s
+    mem_limit: 256m
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+      target: runtime
+    image: creatorstudio-web:local
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CS_HOST_WEB_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 2s
+    mem_limit: 64m
+
+  # --- Test runners (not started by `docker compose up`) ---
+  test-python:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: infra/docker/python.Dockerfile
+      target: test
+    image: creatorstudio-python:test
+    environment:
+      CS_WORKSPACE_DIR: /tmp/workspace
+    mem_limit: 512m
+
+  test-web:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+      target: test
+    image: creatorstudio-web:test
+    mem_limit: 1g

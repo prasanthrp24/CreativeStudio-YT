@@ -1,0 +1,157 @@
+:root {
+  color-scheme: light dark;
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --text: #1c1917;
+  --muted: #57534e;
+  --border: #e7e5e4;
+  --accent: #c2410c;
+  --ok: #15803d;
+  --warn: #b45309;
+  --err: #b91c1c;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161412;
+    --surface: #1f1c19;
+    --text: #f5f5f4;
+    --muted: #a8a29e;
+    --border: #3a3531;
+    --accent: #fb923c;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --err: #f87171;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+}
+
+.hero__eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+.hero h1 {
+  margin: 0.5rem 0;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.hero__lead {
+  margin: 0 0 2.5rem;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.status {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+}
+
+.status__header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.status h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.status__dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.status--connected .status__dot {
+  background: var(--ok);
+}
+.status--degraded .status__dot {
+  background: var(--warn);
+}
+.status--error .status__dot {
+  background: var(--err);
+}
+
+.status__details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+}
+
+.status__details dt {
+  color: var(--muted);
+}
+
+.status__details dd {
+  margin: 0;
+}
+
+.status__message {
+  margin: 1rem 0 0;
+  color: var(--muted);
+}
+
+.status__retry {
+  margin-top: 1rem;
+  font: inherit;
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.status__retry:hover {
+  border-color: var(--accent);
+}
+
+.status__retry:focus-visible,
+.footer a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.footer {
+  margin-top: 2.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.footer a {
+  color: var(--accent);
+}
