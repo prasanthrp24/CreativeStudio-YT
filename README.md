@@ -65,3 +65,43 @@ flowchart TD
 - **Docker-first:** Enable consistent and portable application deployment.
 - **Provider-independent:** Support interchangeable AI models and service providers.
 - **Skill-based:** Integrate reusable AI agent skills
+
+## Getting Started
+
+> Status: development scaffold (CS-002). Studio features are not implemented yet. The services have been tested
+> running directly on macOS; the Docker Compose setup is written but **not yet tested**. To run without Docker,
+> see [local-setup.md §6](docs/development/local-setup.md#6-running-without-docker-fallback).
+
+Requires Docker with the Compose plugin (on macOS 12, use Colima). Full instructions: [docs/development/local-setup.md](docs/development/local-setup.md).
+
+```sh
+cp .env.example .env          # optional
+docker compose up --build
+```
+
+| Service | URL | Role |
+|---|---|---|
+| web | http://localhost:3000 | React UI (nginx), proxies `/api` to the API |
+| api | http://localhost:8000 (docs: `/docs`) | FastAPI backend |
+| worker | — | Background worker (heartbeat only for now) |
+
+Persistent data lives in `~/CreatorStudio/workspace` by default (`CS_HOST_WORKSPACE_DIR`).
+
+Run tests with `make test` and the acceptance check with `make smoke`.
+
+## Repository Structure
+
+```
+apps/web/            React + TypeScript + Vite UI
+apps/api/            FastAPI application
+apps/worker/         Background worker
+packages/core/       Shared settings, logging and workspace utilities
+packages/providers/  AI and research provider adapters (planned)
+packages/media/      FFmpeg and timeline rendering (planned)
+skills/              Reviewed agent skill manifests (planned)
+infra/               Dockerfiles and nginx config
+requirements/        Pinned Python dependencies
+tests/               Python unit tests and Compose smoke test
+docs/                Architecture (ADD), ADRs, development guides
+compose.yaml         Local stack
+```
