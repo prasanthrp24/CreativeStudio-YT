@@ -1,6 +1,7 @@
 # ADR-0003: Local workspace storage
 
-- Status: Accepted
+- Status: Accepted. Container and bind-mount parts superseded by [ADR-0005](0005-local-runtime.md):
+  the workspace is a normal folder, `CS_WORKSPACE_DIR` (default `~/CreatorStudio/workspace`)
 - Date: 2026-12-14
 - Task: CS-002
 

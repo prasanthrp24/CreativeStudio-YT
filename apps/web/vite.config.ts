@@ -5,15 +5,15 @@ import { defineConfig } from "vitest/config";
 export default defineConfig(({ mode }) => {
   // Not VITE_-prefixed: only the dev server needs it, never the browser bundle.
   const env = loadEnv(mode, ".", "");
-  const apiProxyTarget = env.DEV_API_PROXY_TARGET || "http://localhost:8000";
+  const apiProxyTarget = env.DEV_API_PROXY_TARGET || "http://127.0.0.1:8000";
+  const port = Number(env.DEV_PORT || 3100);
 
   return {
     plugins: [react()],
     server: {
-      host: "0.0.0.0",
-      port: 3000,
+      host: "127.0.0.1", // this machine only
+      port,
       strictPort: true,
-      ...(env.DEV_WATCH_POLLING === "true" ? { watch: { usePolling: true, interval: 500 } } : {}),
       proxy: {
         "/api": {
           target: apiProxyTarget,

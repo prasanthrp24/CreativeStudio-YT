@@ -1,4 +1,24 @@
 import type { BackendHealthState } from "../hooks/useBackendHealth";
+import type { HealthResponse } from "../api/health";
+
+const DATABASE_LABELS = {
+  ok: "Ready",
+  outdated: "Needs migration",
+  unavailable: "Unavailable",
+} as const;
+
+function degradedMessage(health: HealthResponse): string {
+  if (!health.workspace_writable) {
+    return "The API is running but cannot write to the workspace. Check the workspace folder and its permissions.";
+  }
+  if (health.database === "outdated") {
+    return "The database needs updating. Run make migrate, then restart.";
+  }
+  if (health.database === "unavailable") {
+    return "The API cannot open the database. Check the api log in the workspace logs folder.";
+  }
+  return "The API reports a problem. Check the api log in the workspace logs folder.";
+}
 
 interface BackendStatusProps {
   state: BackendHealthState;
@@ -31,19 +51,23 @@ export function BackendStatus({ state, onRetry }: BackendStatusProps) {
           <dd>{state.health.environment}</dd>
           <dt>Workspace</dt>
           <dd>{state.health.workspace_writable ? "Writable" : "Not writable"}</dd>
+          {state.health.database && (
+            <>
+              <dt>Database</dt>
+              <dd>{DATABASE_LABELS[state.health.database]}</dd>
+            </>
+          )}
         </dl>
       )}
 
       {state.kind === "degraded" && (
-        <p className="status__message">
-          The API is running but cannot write to the workspace. Check the workspace folder and its
-          permissions.
-        </p>
+        <p className="status__message">{degradedMessage(state.health)}</p>
       )}
 
       {state.kind === "error" && (
         <p className="status__message">
-          {state.message}. Is the API container running? Try <code>docker compose ps</code>.
+          {state.message}. Is the API running? Start everything with <code>make dev</code>, or check
+          with <code>make status</code>.
         </p>
       )}
 

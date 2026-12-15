@@ -1,6 +1,10 @@
 # CreatorStudio AI — Architecture Design Document
 Version 0.1 | 14 December 2026 | Proposed baseline
 
+> **Update 15 Dec 2026:** Docker Compose is no longer used. The services run as local processes;
+> see [ADR-0005](../adr/0005-local-runtime.md). The job queue decision is in
+> [ADR-0004](../adr/0004-job-queue.md). Mentions of Compose and containers below are historical.
+
 ## 1. Objective and scope
 Build a single-user, local-first production studio for original YouTube videos. The first release must turn a topic into a three-minute narrated video and publishing kit. Later releases extend to 8–10 minute videos, 30-second Shorts, English/Tamil narration and channel analytics. No mandatory paid subscription. Revenue and monetisation are goals, not guarantees.
 

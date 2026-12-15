@@ -59,6 +59,6 @@ run jobs, or if SQLite write contention becomes measurable.
   records the approved exception; `AGENTS.md` was not changed.
 - One job at a time. That suits rendering (CS-003), but slow jobs that don't
   render will also wait in line. A per-type limit can be added later.
-- In Docker mode, SQLite WAL needs file locking and shared memory on the
-  workspace bind mount. Not tested yet, because Docker is deferred. If it
-  misbehaves, move `db/` to a named volume.
+- ~~In Docker mode, SQLite WAL needs file locking on the bind mount.~~ No longer
+  applies: Docker was removed ([ADR-0005](0005-local-runtime.md)). The database is
+  a local file.

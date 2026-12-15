@@ -62,33 +62,35 @@ flowchart TD
 ## Architecture Principles
 
 - **Local-first:** Store projects, generated content and media assets locally by default.
-- **Docker-first:** Enable consistent and portable application deployment.
+- **Local processes:** Run the web UI, API and worker directly on the machine with one command (`make dev`); no Docker (ADR-0005).
 - **Provider-independent:** Support interchangeable AI models and service providers.
 - **Skill-based:** Integrate reusable AI agent skills
 
 ## Getting Started
 
-> Status: foundation (CS-002 to CS-004). Projects, a durable job queue and a sample render job work; studio
-> features (research, script, storyboard, timeline) are not implemented yet. The services have been tested
-> running directly on macOS; the Docker Compose setup is written but **not yet tested**. To run without Docker,
-> see [local-setup.md §6](docs/development/local-setup.md#6-running-without-docker-fallback).
+> Status: foundation (CS-002 to CS-005). Projects, a durable job queue and a sample render job work; studio
+> features (research, script, storyboard, timeline) are not implemented yet. Everything runs locally, without
+> Docker ([ADR-0005](docs/adr/0005-local-runtime.md)).
 
-Requires Docker with the Compose plugin (on macOS 12, use Colima). Full instructions: [docs/development/local-setup.md](docs/development/local-setup.md).
+Requires Python 3.12+, Node 22+ and FFmpeg (`brew install python@3.13 node@22 ffmpeg`). Full instructions:
+[docs/development/local-setup.md](docs/development/local-setup.md).
 
 ```sh
-cp .env.example .env          # optional
-docker compose up --build
+make setup     # once: Python environment (~/.venvs/creatorstudio) and web packages
+make dev       # database migration, then API, worker and web UI; Ctrl+C stops all
 ```
 
 | Service | URL | Role |
 |---|---|---|
-| web | http://localhost:3000 | React UI (nginx), proxies `/api` to the API |
+| web | http://localhost:3100 | React UI (Vite), proxies `/api` to the API |
 | api | http://localhost:8000 (docs: `/docs`) | FastAPI backend |
 | worker | — | Runs background jobs one at a time (needs FFmpeg) |
 
-Persistent data lives in `~/CreatorStudio/workspace` by default (`CS_HOST_WORKSPACE_DIR`), including the
-SQLite database in `db/`. Apply migrations with `python -m creatorstudio_core.db upgrade` (Compose runs this
-in its `migrate` service).
+Data lives in `~/CreatorStudio/workspace` by default (`CS_WORKSPACE_DIR`), including the SQLite database in
+`db/` and logs in `logs/`.
+
+Run tests with `make test`, check the services with `make status`, and run the end-to-end check with
+`make smoke`.
 
 API so far (details at `/docs`):
 
@@ -102,8 +104,6 @@ API so far (details at `/docs`):
 
 Background jobs: [ADR-0004](docs/adr/0004-job-queue.md).
 
-Run tests with `make test` and the acceptance check with `make smoke`.
-
 ## Repository Structure
 
 ```
@@ -114,9 +114,9 @@ packages/core/       Shared settings, logging, workspace, database (SQLAlchemy, 
 packages/providers/  AI and research provider adapters (planned)
 packages/media/      FFmpeg and timeline rendering (planned)
 skills/              Reviewed agent skill manifests (planned)
-infra/               Dockerfiles and nginx config
 requirements/        Pinned Python dependencies
-tests/               Python unit tests and Compose smoke test
+tests/               Python unit tests and the local smoke test (tests/e2e/smoke.sh)
 docs/                Architecture (ADD), ADRs, development guides
-compose.yaml         Local stack
+scripts/             dev.sh (run everything), status.sh, lock-python.sh, benchmarks/
+Makefile             setup, dev, status, test, smoke
 ```

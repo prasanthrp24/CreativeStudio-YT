@@ -210,21 +210,24 @@ problem, but Docker is not set up here, so this was not tested.
 - The worker image now installs FFmpeg (`infra/docker/python.Dockerfile`,
   `worker` target). Debian's FFmpeg is GPL-licensed with libx264. That is
   fine for local use; distributing the image brings GPL obligations.
+- *Update (CS-005):* Docker was removed ([ADR-0005](../adr/0005-local-runtime.md)).
+  The worker runs locally with Homebrew FFmpeg, which is also GPL-licensed, and
+  has no memory limit; it runs one job at a time.
 
 ### Before relying on these numbers
 
 1. Quit heavy apps, especially System Information, which used 45–85 % of one
    core throughout. Check why the Mac throttles to 30–50 % at moderate load,
    for example the fan or dust. Then rerun `scripts/benchmarks/run_all.sh`.
-2. When Docker is available, run the benchmark inside the worker container to
-   measure container CPU and memory limits and the Linux FFmpeg build.
+2. ~~When Docker is available, run the benchmark inside the worker container.~~
+   Not needed: Docker was removed in CS-005 (ADR-0005).
 
 ## 8. Acceptance criteria
 
 | Criterion | Status |
 |---|---|
 | Detect host CPU architecture, RAM, GPU and disk | Done (section 2) |
-| Identify Docker CPU and memory limits | **Not done**: Docker is deferred. The cgroup v2 detection is implemented and unit-tested, but it has not run in a container. |
+| Identify Docker CPU and memory limits | **Not done**: Docker is deferred. The cgroup v2 detection is implemented and unit-tested, but it has not run in a container. *Closed in CS-005: Docker removed (ADR-0005).* |
 | Integrate FFmpeg into the media worker environment | Done on the host (Homebrew FFmpeg 9.1). Worker image updated, **but the Docker build is untested**. |
 | Evaluate Remotion compatibility and licensing | Done: incompatible with macOS 12; licence summarised (section 6) |
 | 30 s sample video from 3 generated images with pan, zoom and transitions | Done |

@@ -1,36 +1,49 @@
-.PHONY: up down restart logs ps test test-python test-web smoke lock-python lock-web dev
+# CreatorStudio AI: local development (no Docker; see docs/adr/0005-local-runtime.md).
+#   make setup     once: Python environment and web packages
+#   make dev       run API, worker and web UI (Ctrl+C stops all)
+#   make test      lint and unit tests
 
-up: ## Build and start web, api and worker in the background
-	docker compose up --build -d
+.PHONY: help setup migrate dev status test test-python test-web smoke lock-python lock-web
 
-down: ## Stop and remove containers (workspace files are kept)
-	docker compose down
+VENV ?= $(HOME)/.venvs/creatorstudio
+PYTHON ?= python3.13
+PY := $(VENV)/bin/python
+export CS_WORKSPACE_DIR ?= $(HOME)/CreatorStudio/workspace
 
-restart:
-	docker compose restart
+help: ## List the commands
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
 
-logs:
-	docker compose logs -f --tail=100
+setup: ## Create the Python environment (outside iCloud) and install all packages
+	@test -x $(PY) || $(PYTHON) -m venv $(VENV)
+	$(PY) -m pip install --quiet --require-hashes -r requirements/runtime.lock -r requirements/dev.lock
+	$(PY) -m pip install --quiet --no-deps -e packages/core -e apps/api -e apps/worker
+	cd apps/web && npm ci --no-audit --no-fund
+	@command -v ffmpeg >/dev/null || echo "Note: install FFmpeg for render jobs: brew install ffmpeg"
 
-ps:
-	docker compose ps
+migrate: ## Create or update the database
+	$(PY) -m creatorstudio_core.db upgrade
 
-dev: ## Start with the Vite dev server (hot reload) instead of nginx
-	docker compose -f compose.yaml -f compose.dev.yaml up --build
+dev: ## Run API, worker and web UI together
+	./scripts/dev.sh
 
-test: test-python test-web ## Lint and unit tests, all in containers
+status: ## Is the API, worker and web UI up?
+	./scripts/status.sh
 
-test-python:
-	docker compose --profile test run --rm --build test-python
+test: test-python test-web ## All lint and unit tests
 
-test-web:
-	docker compose --profile test run --rm --build test-web
+test-python: ## Ruff and pytest
+	$(VENV)/bin/ruff check .
+	$(VENV)/bin/ruff format --check .
+	$(VENV)/bin/pytest
 
-smoke: ## Acceptance check against the running stack
-	./tests/e2e/compose_smoke.sh
+test-web: ## tsc, ESLint, Prettier and Vitest
+	cd apps/web && npm run check
 
-lock-python: ## Regenerate hashed Python lock files
-	./scripts/lock-python.sh
+smoke: ## End-to-end check against the running services (run make dev first)
+	./tests/e2e/smoke.sh
+
+lock-python: ## Regenerate hashed Python lock files (needs uv: $(VENV)/bin/pip install uv)
+	PATH="$(VENV)/bin:$$PATH" ./scripts/lock-python.sh
 
 lock-web: ## Regenerate apps/web/package-lock.json
-	docker run --rm -v "$(CURDIR)/apps/web:/app" -w /app node:24-alpine npm install --package-lock-only --no-audit --no-fund
+	cd apps/web && npm install --package-lock-only --no-audit --no-fund

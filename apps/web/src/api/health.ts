@@ -4,6 +4,8 @@ export interface HealthResponse {
   version: string;
   environment: string;
   workspace_writable: boolean;
+  /** Since CS-004. Optional so an older API still counts as a valid report. */
+  database?: "ok" | "outdated" | "unavailable";
 }
 
 export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? "/api";

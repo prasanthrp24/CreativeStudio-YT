@@ -1,4 +1,4 @@
-"""Health endpoint used by Compose, the web UI and operators."""
+"""Health endpoint used by the web UI, scripts/dev.sh, make status and operators."""
 
 import logging
 from typing import Literal

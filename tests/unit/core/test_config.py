@@ -10,7 +10,7 @@ def test_defaults() -> None:
     settings = Settings()
     assert settings.environment == "development"
     assert settings.log_level == "INFO"
-    assert settings.workspace_dir == Path("/workspace")
+    assert settings.workspace_dir == Path.home() / "CreatorStudio" / "workspace"
     assert settings.api_port == 8000
 
 
@@ -26,9 +26,9 @@ def test_reads_prefixed_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.api_port == 9000
 
 
-def test_ignores_unrelated_and_host_only_variables(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("CS_HOST_WORKSPACE_DIR", "/Users/someone/ws")
-    assert Settings().workspace_dir == Path("/workspace")
+def test_ignores_unrelated_variables(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CS_WEB_PORT", "3100")  # used by scripts/dev.sh, not by Python
+    assert Settings().workspace_dir == Path.home() / "CreatorStudio" / "workspace"
 
 
 @pytest.mark.parametrize(

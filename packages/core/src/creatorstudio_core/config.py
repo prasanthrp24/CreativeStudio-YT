@@ -28,9 +28,8 @@ class Settings(BaseSettings):
     environment: Environment = "development"
     log_level: LogLevel = "INFO"
 
-    # Path *inside* the container (or process) where the persistent workspace
-    # is mounted. The host location is configured separately in Compose.
-    workspace_dir: Path = Path("/workspace")
+    # Projects, media, database and runtime files. Keep it outside iCloud Drive.
+    workspace_dir: Path = Field(default_factory=lambda: Path.home() / "CreatorStudio" / "workspace")
 
     api_host: str = "127.0.0.1"
     api_port: int = Field(default=8000, ge=1, le=65535)

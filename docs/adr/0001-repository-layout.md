@@ -1,6 +1,6 @@
 # ADR-0001: Repository layout and Python service images
 
-- Status: Accepted
+- Status: Accepted. Docker parts superseded by [ADR-0005](0005-local-runtime.md)
 - Date: 2026-12-14
 - Task: CS-002
 
@@ -17,15 +17,13 @@ The target machine is an Intel Mac with 8 GB RAM, so image count and size matter
 - Shared Python code lives in installable packages under `packages/`
   (`packages/core` now: settings, JSON logging, workspace paths). Apps depend on
   packages; packages never import apps.
-- The API and worker run from **one Python image** (`infra/docker/python.Dockerfile`,
-  target `runtime`); the Compose `command` selects the process. A `test` target
-  adds Ruff and pytest.
-- Dockerfiles live in `infra/docker/` and build from the repository root, with
-  per-Dockerfile `.dockerignore` files.
+- ~~The API and worker run from one Python image (`infra/docker/python.Dockerfile`).
+  Dockerfiles live in `infra/docker/`.~~ Removed by ADR-0005: the API and worker
+  run as local processes from one virtual environment.
 - Third-party Python dependencies are pinned with hashes in `requirements/*.lock`,
-  generated in a container by `make lock-python`. The web app uses `package-lock.json`.
+  generated with uv by `make lock-python`. The web app uses `package-lock.json`.
 - Python unit tests live in `tests/unit/`; frontend tests sit next to their source
-  (Vitest convention); the Compose acceptance script is `tests/e2e/compose_smoke.sh`.
+  (Vitest convention); the end-to-end script is `tests/e2e/smoke.sh` (ADR-0005).
 
 ## Consequences
 

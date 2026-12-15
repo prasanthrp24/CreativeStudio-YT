@@ -30,6 +30,14 @@ describe("BackendStatus", () => {
     render(<BackendStatus state={{ kind: "degraded", health: degraded }} onRetry={vi.fn()} />);
     expect(screen.getByRole("status")).toHaveTextContent("Backend degraded");
     expect(screen.getByText("Not writable")).toBeInTheDocument();
+    expect(screen.getByText(/cannot write to the workspace/)).toBeInTheDocument();
+  });
+
+  it("explains a database that needs migrating", () => {
+    const outdated = { ...health, status: "degraded" as const, database: "outdated" as const };
+    render(<BackendStatus state={{ kind: "degraded", health: outdated }} onRetry={vi.fn()} />);
+    expect(screen.getByText("Needs migration")).toBeInTheDocument();
+    expect(screen.getByText(/make migrate/)).toBeInTheDocument();
   });
 
   it("shows the error and calls onRetry", () => {

@@ -22,7 +22,7 @@ Do not implement functionality outside the assigned task without approval.
 ## 3. Architecture Standards
 
 - Follow a modular monolith architecture.
-- Use Docker Compose for application deployment.
+- Run the application as local processes (`make dev`); no Docker (ADR-0005).
 - Use React and TypeScript for the frontend.
 - Use Python and FastAPI for the backend.
 - Use LangGraph for agent workflow orchestration.
@@ -103,7 +103,7 @@ Do not implement functionality outside the assigned task without approval.
 - Mock external AI services during automated tests.
 - Validate database migrations.
 - Test failure recovery and job cancellation.
-- Verify Docker Compose startup.
+- Verify local startup (`make dev`, `make status`, `make smoke`).
 - Do not claim tests passed unless they were executed.
 
 ## 10. Development Workflow

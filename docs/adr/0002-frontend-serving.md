@@ -1,6 +1,6 @@
 # ADR-0002: Serve the web UI with nginx and proxy the API
 
-- Status: Accepted
+- Status: Superseded by [ADR-0005](0005-local-runtime.md) (no Docker; the Vite dev server serves the UI)
 - Date: 2026-12-14
 - Task: CS-002
 
