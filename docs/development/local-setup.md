@@ -114,16 +114,41 @@ python3.13 -m venv ~/.venvs/creatorstudio
 ~/.venvs/creatorstudio/bin/ruff check . && ~/.venvs/creatorstudio/bin/pytest
 (cd apps/web && npm ci && npm run check)
 
+# Database: create or update it (needed once, and after every pull that adds a migration)
+CS_WORKSPACE_DIR=~/CreatorStudio/workspace ~/.venvs/creatorstudio/bin/python -m creatorstudio_core.db upgrade
+
 # Services (three terminals); the workspace path is up to you
 CS_WORKSPACE_DIR=~/CreatorStudio/workspace ~/.venvs/creatorstudio/bin/python -m creatorstudio_api
 CS_WORKSPACE_DIR=~/CreatorStudio/workspace ~/.venvs/creatorstudio/bin/python -m creatorstudio_worker
 (cd apps/web && npm run dev)     # http://localhost:3000, proxies /api to :8000
 ```
 
+The API and worker refuse to start if the database is not migrated, and say so
+in their log (`database_not_ready`). Check with
+`python -m creatorstudio_core.db check`. The worker needs `ffmpeg` and
+`ffprobe` on `PATH` (`brew install ffmpeg`) or set `CS_FFMPEG_PATH` /
+`CS_FFPROBE_PATH`.
+
+### Try the job queue
+
+```sh
+P=$(curl -s -X POST localhost:8000/projects -H 'content-type: application/json' \
+      -d '{"title": "First project"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+J=$(curl -s -X POST localhost:8000/projects/$P/render -H 'content-type: application/json' \
+      -d '{"duration_seconds": 5}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+curl -s localhost:8000/jobs/$J          # queued -> running (progress) -> succeeded
+curl -s -X POST localhost:8000/jobs/$J/cancel   # cancel it instead
+```
+
+The clip is saved to `workspace/projects/<project>/exports/sample-<job>.mp4` and
+recorded in the `assets` table. Interactive API docs: http://localhost:8000/docs
+
 ## 7. Updating dependencies
 
 ```sh
 make lock-python   # after changing requirements/*.in (keep pyproject.toml files in sync)
+                   # uses uv from PATH if present (pip install uv), else a container;
+                   # UPGRADE=1 make lock-python moves every pin to the latest
 make lock-web      # after changing apps/web/package.json
 ```
 
@@ -134,6 +159,9 @@ The API and worker mount `CS_HOST_WORKSPACE_DIR` at `/workspace`:
 ```
 projects/  assets/  exports/  cache/  db/  logs/  .runtime/
 ```
+
+`db/creatorstudio.sqlite3` is the SQLite database (WAL mode, so you'll also see
+`-wal` and `-shm` files). Stop the API and worker before copying it for a backup.
 
 Deleting containers or images never removes it. See
 [ADR-0003](../adr/0003-local-workspace-storage.md).

@@ -1,13 +1,20 @@
 """Health endpoint used by Compose, the web UI and operators."""
 
-from typing import Annotated, Literal
+import logging
+from typing import Literal
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Response, status
 from pydantic import BaseModel
+from sqlalchemy import Engine
+from sqlalchemy.exc import SQLAlchemyError
 
+from creatorstudio_api.deps import EngineDep, SettingsDep
 from creatorstudio_core import __version__
-from creatorstudio_core.config import Settings
+from creatorstudio_core.db import migrate
 from creatorstudio_core.workspace import is_workspace_writable
+
+logger = logging.getLogger(__name__)
+DatabaseStatus = Literal["ok", "outdated", "unavailable"]
 
 router = APIRouter(tags=["system"])
 
@@ -18,28 +25,37 @@ class HealthResponse(BaseModel):
     version: str
     environment: str
     workspace_writable: bool
+    database: DatabaseStatus
 
 
-def get_app_settings(request: Request) -> Settings:
-    settings: Settings = request.app.state.settings
-    return settings
+def database_status(engine: Engine) -> DatabaseStatus:
+    try:
+        migrate.ensure_up_to_date(engine)
+    except migrate.DatabaseNotReadyError:
+        return "outdated"
+    except SQLAlchemyError:
+        logger.exception("database_unavailable")
+        return "unavailable"
+    return "ok"
 
 
 @router.get(
     "/health",
     response_model=HealthResponse,
-    responses={503: {"model": HealthResponse, "description": "Workspace unavailable"}},
+    responses={503: {"model": HealthResponse, "description": "Workspace or database unavailable"}},
 )
-def health(
-    response: Response, settings: Annotated[Settings, Depends(get_app_settings)]
-) -> HealthResponse:
-    """Report API status. Returns 503 when the workspace cannot be written."""
+def health(response: Response, settings: SettingsDep, engine: EngineDep) -> HealthResponse:
+    """Report API status. Returns 503 when the workspace cannot be written or
+    the database is unreachable or not migrated."""
     writable = is_workspace_writable(settings.workspace_dir)
-    if not writable:
+    database = database_status(engine)
+    healthy = writable and database == "ok"
+    if not healthy:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     return HealthResponse(
-        status="ok" if writable else "degraded",
+        status="ok" if healthy else "degraded",
         version=__version__,
         environment=settings.environment,
         workspace_writable=writable,
+        database=database,
     )

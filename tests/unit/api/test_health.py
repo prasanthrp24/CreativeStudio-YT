@@ -3,14 +3,16 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
 
 from creatorstudio_api.main import create_app
 from creatorstudio_core import __version__
 from creatorstudio_core.config import Settings
+from creatorstudio_core.db import migrate
 
 
 @pytest.fixture
-def client(settings: Settings) -> Iterator[TestClient]:
+def client(settings: Settings, migrated_engine: Engine) -> Iterator[TestClient]:
     with TestClient(create_app(settings)) as test_client:
         yield test_client
 
@@ -24,6 +26,7 @@ def test_health_ok(client: TestClient) -> None:
         "version": __version__,
         "environment": "test",
         "workspace_writable": True,
+        "database": "ok",
     }
 
 
@@ -60,3 +63,17 @@ def test_openapi_docs_available(client: TestClient) -> None:
     schema = client.get("/openapi.json").json()
     assert schema["info"]["title"] == "CreatorStudio AI API"
     assert "/health" in schema["paths"]
+
+
+def test_health_degraded_when_database_outdated(
+    client: TestClient, migrated_engine: Engine
+) -> None:
+    migrate.downgrade(migrated_engine, "base")
+    response = client.get("/health")
+    assert response.status_code == 503
+    assert response.json()["database"] == "outdated"
+
+
+def test_api_refuses_to_start_without_migrations(settings: Settings) -> None:
+    with pytest.raises(migrate.DatabaseNotReadyError), TestClient(create_app(settings)):
+        pass

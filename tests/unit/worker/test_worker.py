@@ -34,6 +34,7 @@ def test_is_healthy(age: float | None, expected: bool) -> None:
     assert healthcheck.is_healthy(age, max_age=30.0) is expected
 
 
+@pytest.mark.usefixtures("migrated_engine")
 def test_run_writes_heartbeat_and_creates_workspace(settings: Settings) -> None:
     Worker(settings, clock=lambda: 42.0).run(max_iterations=3)
     path = heartbeat_path(settings.workspace_dir)
@@ -41,6 +42,7 @@ def test_run_writes_heartbeat_and_creates_workspace(settings: Settings) -> None:
     assert (settings.workspace_dir / "exports").is_dir()
 
 
+@pytest.mark.usefixtures("migrated_engine")
 def test_request_stop_ends_loop(settings: Settings) -> None:
     worker = Worker(settings)
     thread = threading.Thread(target=worker.run)
@@ -50,6 +52,7 @@ def test_request_stop_ends_loop(settings: Settings) -> None:
     assert not thread.is_alive()
 
 
+@pytest.mark.usefixtures("migrated_engine")
 def test_healthcheck_main(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("CS_WORKSPACE_DIR", str(settings.workspace_dir))
     assert healthcheck.main() == 1  # no heartbeat yet

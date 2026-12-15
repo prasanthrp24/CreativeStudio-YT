@@ -35,9 +35,19 @@ x-python-service: &python-service
         create_host_path: true
 
 services:
+  # One-off: apply database migrations, then exit. api and worker wait for it.
+  migrate:
+    <<: *python-service
+    command: ["python", "-m", "creatorstudio_core.db", "upgrade"]
+    restart: "no"
+    mem_limit: 256m
+
   api:
     <<: *python-service
     command: ["python", "-m", "creatorstudio_api"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     environment:
       CS_WORKSPACE_DIR: /workspace
       CS_API_HOST: 0.0.0.0
@@ -61,6 +71,9 @@ services:
       target: worker
     image: creatorstudio-worker:local
     command: ["python", "-m", "creatorstudio_worker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "python", "-m", "creatorstudio_worker.healthcheck"]
       interval: 15s

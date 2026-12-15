@@ -1,9 +1,15 @@
 import os
+from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from sqlalchemy import Engine
+from sqlalchemy.orm import Session, sessionmaker
 
 from creatorstudio_core.config import Settings, get_settings
+from creatorstudio_core.db import migrate
+from creatorstudio_core.db.engine import engine_from_settings, make_session_factory
 
 
 @pytest.fixture(autouse=True)
@@ -25,3 +31,35 @@ def settings(tmp_path: Path) -> Settings:
         worker_heartbeat_interval_seconds=0.01,
         worker_heartbeat_max_age_seconds=5,
     )
+
+
+@pytest.fixture
+def migrated_engine(settings: Settings) -> Iterator[Engine]:
+    """A fresh SQLite database in the test workspace, migrated to head."""
+    engine = engine_from_settings(settings)
+    migrate.upgrade(engine)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def sessions(migrated_engine: Engine) -> sessionmaker[Session]:
+    return make_session_factory(migrated_engine)
+
+
+class FakeClock:
+    """Controllable UTC clock for queue tests."""
+
+    def __init__(self) -> None:
+        self.now = datetime(2026, 1, 1, tzinfo=UTC)
+
+    def __call__(self) -> datetime:
+        return self.now
+
+    def advance(self, seconds: float) -> None:
+        self.now += timedelta(seconds=seconds)
+
+
+@pytest.fixture
+def clock() -> FakeClock:
+    return FakeClock()

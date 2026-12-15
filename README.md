@@ -68,7 +68,8 @@ flowchart TD
 
 ## Getting Started
 
-> Status: development scaffold (CS-002). Studio features are not implemented yet. The services have been tested
+> Status: foundation (CS-002 to CS-004). Projects, a durable job queue and a sample render job work; studio
+> features (research, script, storyboard, timeline) are not implemented yet. The services have been tested
 > running directly on macOS; the Docker Compose setup is written but **not yet tested**. To run without Docker,
 > see [local-setup.md §6](docs/development/local-setup.md#6-running-without-docker-fallback).
 
@@ -83,9 +84,23 @@ docker compose up --build
 |---|---|---|
 | web | http://localhost:3000 | React UI (nginx), proxies `/api` to the API |
 | api | http://localhost:8000 (docs: `/docs`) | FastAPI backend |
-| worker | — | Background worker (heartbeat only for now) |
+| worker | — | Runs background jobs one at a time (needs FFmpeg) |
 
-Persistent data lives in `~/CreatorStudio/workspace` by default (`CS_HOST_WORKSPACE_DIR`).
+Persistent data lives in `~/CreatorStudio/workspace` by default (`CS_HOST_WORKSPACE_DIR`), including the
+SQLite database in `db/`. Apply migrations with `python -m creatorstudio_core.db upgrade` (Compose runs this
+in its `migrate` service).
+
+API so far (details at `/docs`):
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Status of the API, workspace and database |
+| `POST /projects`, `GET /projects`, `GET /projects/{id}` | Create and list projects |
+| `POST /projects/{id}/render` | Queue a render (202 + job). Only the `sample-720p` test clip for now |
+| `GET /jobs/{id}` | Job state, progress, attempts, error and result |
+| `POST /jobs/{id}/cancel` | Cancel a queued or running job |
+
+Background jobs: [ADR-0004](docs/adr/0004-job-queue.md).
 
 Run tests with `make test` and the acceptance check with `make smoke`.
 
@@ -94,8 +109,8 @@ Run tests with `make test` and the acceptance check with `make smoke`.
 ```
 apps/web/            React + TypeScript + Vite UI
 apps/api/            FastAPI application
-apps/worker/         Background worker
-packages/core/       Shared settings, logging and workspace utilities
+apps/worker/         Background worker: job loop and handlers (FFmpeg helpers for now)
+packages/core/       Shared settings, logging, workspace, database (SQLAlchemy, Alembic) and job queue
 packages/providers/  AI and research provider adapters (planned)
 packages/media/      FFmpeg and timeline rendering (planned)
 skills/              Reviewed agent skill manifests (planned)
