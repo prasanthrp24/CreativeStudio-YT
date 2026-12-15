@@ -7,7 +7,7 @@ name = "creatorstudio-worker"
 version = "0.1.0"
 description = "CreatorStudio AI background worker."
 requires-python = ">=3.12"
-dependencies = ["creatorstudio-core"]
+dependencies = ["creatorstudio-core", "creatorstudio-providers"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/creatorstudio_worker"]

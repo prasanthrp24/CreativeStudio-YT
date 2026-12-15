@@ -68,9 +68,9 @@ flowchart TD
 
 ## Getting Started
 
-> Status: foundation (CS-002 to CS-006). Projects, a durable job queue, a sample render job and the research/text
-> AI providers work; studio
-> features (research, script, storyboard, timeline) are not implemented yet. Everything runs locally, without
+> Status: CS-002 to CS-007. Projects, a durable job queue, a sample render job, research/text AI providers and
+> YouTube topic research with local AI insights work; other studio
+> features (script, storyboard, timeline) are not implemented yet. Everything runs locally, without
 > Docker ([ADR-0005](docs/adr/0005-local-runtime.md)).
 
 Requires Python 3.12+, Node 22+ and FFmpeg (`brew install python@3.13 node@22 ffmpeg`). Full instructions:
@@ -102,6 +102,9 @@ API so far (details at `/docs`):
 | `POST /projects/{id}/render` | Queue a render (202 + job). Only the `sample-720p` test clip for now |
 | `GET /jobs/{id}` | Job state, progress, attempts, error and result |
 | `POST /jobs/{id}/cancel` | Cancel a queued or running job |
+| `GET /research/status` | Is YouTube research set up; quota used today |
+| `POST /projects/{id}/research`, `GET /projects/{id}/research` | Research a topic (background job) and list results |
+| `POST /research/{id}/insights` | Regenerate AI insights for a run (no YouTube quota) |
 
 Background jobs: [ADR-0004](docs/adr/0004-job-queue.md).
 

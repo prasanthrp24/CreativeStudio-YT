@@ -1,4 +1,5 @@
 import { BackendStatus } from "./components/BackendStatus";
+import { ResearchPage } from "./components/ResearchPage";
 import { useBackendHealth } from "./hooks/useBackendHealth";
 
 const API_DOCS_URL = import.meta.env.VITE_API_DOCS_URL ?? "http://localhost:8000/docs";
@@ -18,9 +19,11 @@ export function App() {
 
       <BackendStatus state={state} onRetry={refresh} />
 
+      {state.kind === "connected" && <ResearchPage />}
+
       <footer className="footer">
         <p>
-          This is the development scaffold. Studio features are not available yet.{" "}
+          Research is available. Scripts, storyboards and editing come later.{" "}
           <a href={API_DOCS_URL} target="_blank" rel="noreferrer">
             API documentation
           </a>

@@ -38,7 +38,7 @@ def list_projects(
     )
 
 
-def _get_project(session: SessionDep, project_id: uuid.UUID) -> Project:
+def get_project_or_404(session: SessionDep, project_id: uuid.UUID) -> Project:
     project = session.get(Project, str(project_id))
     if project is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Project not found")
@@ -47,7 +47,7 @@ def _get_project(session: SessionDep, project_id: uuid.UUID) -> Project:
 
 @router.get("/{project_id}")
 def get_project(project_id: uuid.UUID, session: SessionDep) -> ProjectOut:
-    return ProjectOut.model_validate(_get_project(session, project_id))
+    return ProjectOut.model_validate(get_project_or_404(session, project_id))
 
 
 @router.post(
@@ -67,7 +67,7 @@ def start_render(
     Sending the same request again while that job is still queued or running
     returns the existing job instead of starting a second one.
     """
-    project = _get_project(session, project_id)
+    project = get_project_or_404(session, project_id)
     result = queue.enqueue(RENDER_SAMPLE, body.model_dump(), project_id=project.id)
     response.headers["Location"] = f"/jobs/{result.job.id}"
     return JobOut.model_validate(result.job)

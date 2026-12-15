@@ -49,3 +49,21 @@ def build_text_provider(
         max_retries=settings.text_max_retries,
         client=client,
     )
+
+
+def research_availability(settings: Settings) -> tuple[str, str | None]:
+    """("ready" | "not_configured" | "disabled", reason) without building anything."""
+    if settings.youtube_api_key is None:
+        return "not_configured", "YouTube: set CS_YOUTUBE_API_KEY in .env"
+    if not settings.allow_external_providers:
+        return "disabled", f"YouTube: {_GATE_HINT}"
+    return "ready", None
+
+
+def text_availability(settings: Settings) -> tuple[str, str | None]:
+    """("local" | "external" | "disabled", reason). Says nothing about whether it is running."""
+    if is_local_url(settings.text_base_url):
+        return "local", None
+    if not settings.allow_external_providers:
+        return "disabled", f"Text ({settings.text_base_url}): {_GATE_HINT}"
+    return "external", None

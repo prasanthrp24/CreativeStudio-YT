@@ -153,6 +153,19 @@ pass `CS_YOUTUBE_DAILY_QUOTA`. A search costs 100 units (about 100 searches a
 day); video details cost 1. Identical requests within `CS_RESEARCH_CACHE_HOURS`
 come from the cache and cost nothing. Only public video metadata is read.
 
+### Research a topic (CS-007)
+
+1. `make text-server` in one terminal (optional: without it you still get the
+   videos, just no AI insights), `make dev` in another.
+2. Open http://localhost:3100, create a project, type a topic and click
+   **Research**.
+3. After about 20 s the videos appear; AI insights follow 1–2 minutes later.
+   **Regenerate** asks the model again without using YouTube quota.
+
+Each run costs about 101 of the 10,000 daily units; the same search again within
+a day is free. Results are saved with the project. See
+[ADR-0007](../adr/0007-research.md).
+
 ### Compare local models
 
 ```sh
@@ -218,7 +231,8 @@ See [ADR-0003](../adr/0003-local-workspace-storage.md).
   or Windows.
 - The web UI runs on the Vite dev server; there is no production build serving.
 - No studio features yet (research, script, storyboard, timeline): later tasks.
-  Research and text providers exist (CS-006) but no screen uses them yet.
+  Research works (CS-007); its AI insights from the 1.5B local model are
+  generic and need checking.
 - The repository itself is in iCloud Drive. The Python environment and workspace
   are outside it, but `apps/web/node_modules` is inside. Consider moving the
   repository out of iCloud.

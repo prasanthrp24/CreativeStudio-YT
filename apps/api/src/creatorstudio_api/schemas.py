@@ -1,9 +1,11 @@
 """Request and response models for the HTTP API."""
 
 from datetime import datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+from creatorstudio_core.research import ResearchInsights, ResearchResult
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 # ISO 639 language code, optionally with a region: en, ta, en-GB
@@ -55,3 +57,35 @@ class JobOut(BaseModel):
     started_at: datetime | None
     finished_at: datetime | None
     updated_at: datetime
+
+
+class ResearchStatus(BaseModel):
+    youtube: Literal["ready", "not_configured", "disabled"]
+    youtube_message: str | None
+    quota_used_today: int
+    quota_limit: int
+    search_cost: int = Field(description="Units for one research run without cache")
+    text: Literal["local", "external", "disabled"]
+    text_message: str | None
+
+
+class ResearchReportOut(BaseModel):
+    """A research run (a research.youtube job) with its latest insights."""
+
+    id: str = Field(description="The research job id")
+    project_id: str | None
+    state: str
+    progress: float
+    error: str | None
+    request: dict[str, Any]
+    created_at: datetime
+    finished_at: datetime | None
+    result: ResearchResult | None
+    insights: ResearchInsights | None
+    insights_model: str | None
+    insights_error: str | None
+    insights_job: JobOut | None = Field(description="Latest regeneration job, if any")
+
+
+class ResearchReportList(BaseModel):
+    items: list[ResearchReportOut]

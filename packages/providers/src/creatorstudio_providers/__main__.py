@@ -13,7 +13,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m creatorstudio_providers")
     parser.add_argument("command", choices=["check"])
     parser.parse_args(argv)
-    logging.basicConfig(level=logging.WARNING)  # keep the output to the check lines
+    logging.basicConfig(level=logging.ERROR)  # keep the output to the check lines
     settings = get_settings()
     engine = engine_from_settings(settings)
     try:
