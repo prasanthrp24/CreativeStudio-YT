@@ -55,6 +55,11 @@ services:
 
   worker:
     <<: *python-service
+    build:
+      context: .
+      dockerfile: infra/docker/python.Dockerfile
+      target: worker
+    image: creatorstudio-worker:local
     command: ["python", "-m", "creatorstudio_worker"]
     healthcheck:
       test: ["CMD", "python", "-m", "creatorstudio_worker.healthcheck"]
@@ -64,7 +69,9 @@ services:
       start_period: 30s
       start_interval: 2s
     stop_grace_period: 15s
-    mem_limit: 256m
+    # CS-003: peak FFmpeg RSS was 598 MB (1080p, x264 medium, measured on the
+    # macOS host). 1 GB leaves headroom; re-check inside the container.
+    mem_limit: 1g
 
   web:
     build:

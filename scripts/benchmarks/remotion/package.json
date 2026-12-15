@@ -1,0 +1,19 @@
+{
+  "name": "creatorstudio-remotion-benchmark",
+  "private": true,
+  "version": "0.1.0",
+  "description": "CS-003: minimal Remotion compatibility test render (not used by the app).",
+  "scripts": {
+    "render": "remotion render src/index.ts Benchmark out/benchmark.mp4 --codec=h264"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.550",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  }
+}

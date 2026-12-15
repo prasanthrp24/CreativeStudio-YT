@@ -31,7 +31,17 @@ ENV CS_WORKSPACE_DIR=/workspace
 EXPOSE 8000
 CMD ["python", "-m", "creatorstudio_api"]
 
-# Lint and unit tests: docker compose run --rm test (see Makefile).
+# Worker: adds FFmpeg for media rendering (CS-003). Debian's ffmpeg is LGPL/GPL
+# licensed and built with libx264 and AAC. The API image stays FFmpeg-free.
+FROM runtime AS worker
+USER root
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg \
+ && rm -rf /var/lib/apt/lists/*
+USER app
+CMD ["python", "-m", "creatorstudio_worker"]
+
+# Lint and unit tests: docker compose run --rm test-python (see Makefile).
 FROM runtime AS test
 USER root
 COPY requirements/dev.lock /tmp/dev.lock
@@ -41,6 +51,7 @@ COPY pyproject.toml ./
 COPY packages ./packages
 COPY apps/api ./apps/api
 COPY apps/worker ./apps/worker
+COPY scripts/benchmarks ./scripts/benchmarks
 COPY tests ./tests
 RUN chown -R app:app /repo
 USER app

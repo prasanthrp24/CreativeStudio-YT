@@ -2,19 +2,23 @@
 # Installable Python packages live in packages/* and apps/*.
 
 [tool.ruff]
+extend-exclude = ["scripts/benchmarks/remotion"]
 line-length = 100
 target-version = "py312"
-src = ["packages/core/src", "apps/api/src", "apps/worker/src", "tests"]
+src = ["packages/core/src", "apps/api/src", "apps/worker/src", "scripts", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "S", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
+# Benchmarks deliberately run ffmpeg, say, curl etc. by name from PATH.
+"scripts/benchmarks/**" = ["S603", "S607"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["creatorstudio_core", "creatorstudio_api", "creatorstudio_worker"]
+known-first-party = ["creatorstudio_core", "creatorstudio_api", "creatorstudio_worker", "benchmarks"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit"]
+pythonpath = ["scripts"]
 addopts = "-ra --strict-markers"

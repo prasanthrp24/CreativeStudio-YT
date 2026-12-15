@@ -8,6 +8,8 @@
 !apps/api/
 !apps/worker/
 !tests/
+!scripts/benchmarks/
+scripts/benchmarks/remotion
 **/.git
 .env
 .env.*
