@@ -7,7 +7,9 @@
 # Both models are Apache-2.0 (Qwen). Bash 3.2 compatible (macOS).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [ -f .env ]; then set -a; . ./.env; set +a; fi
+# shellcheck source=scripts/lib/load-env.sh
+. scripts/lib/load-env.sh
+load_env .env
 
 NAME="${1:-${CS_TEXT_SERVER_MODEL:-qwen2.5-1.5b}}"
 

@@ -6,7 +6,9 @@
 # clip in the configured workspace (there is no delete endpoint yet).
 set -uo pipefail
 cd "$(dirname "$0")/../.."
-if [ -f .env ]; then set -a; . ./.env; set +a; fi
+# shellcheck source=scripts/lib/load-env.sh
+. scripts/lib/load-env.sh
+load_env .env
 
 API="http://127.0.0.1:${CS_API_PORT:-8000}"
 WEB="http://127.0.0.1:${CS_WEB_PORT:-3100}"

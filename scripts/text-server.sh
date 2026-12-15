@@ -12,7 +12,9 @@
 #   CS_LLAMA_SERVER         path to llama-server (default ~/CreatorStudio/tools/bin)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [ -f .env ]; then set -a; . ./.env; set +a; fi
+# shellcheck source=scripts/lib/load-env.sh
+. scripts/lib/load-env.sh
+load_env .env
 
 NAME="${1:-${CS_TEXT_SERVER_MODEL:-qwen2.5-1.5b}}"
 PORT="${CS_TEXT_SERVER_PORT:-8088}"
@@ -37,7 +39,10 @@ if pid=$(lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t 2>/dev/null | head -1) && [ -n "
   exit 1
 fi
 
-args=(-m "$DIR/$FILE" --alias "$NAME" --host 127.0.0.1 --port "$PORT" -c "$CONTEXT" --no-webui)
+# --cors-origins localhost: web pages in the browser cannot call it; the app calls it
+# directly from the worker, which CORS does not affect.
+args=(-m "$DIR/$FILE" --alias "$NAME" --host 127.0.0.1 --port "$PORT" -c "$CONTEXT" --no-ui
+  --cors-origins localhost)
 [ -n "${CS_TEXT_SERVER_THREADS:-}" ] && args+=(-t "$CS_TEXT_SERVER_THREADS")
 
 echo "Text server: $NAME on http://127.0.0.1:$PORT/v1 (Ctrl+C stops it)"

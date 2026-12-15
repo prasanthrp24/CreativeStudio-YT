@@ -9,12 +9,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if [ -f .env ]; then
-  set -a
-  # shellcheck disable=SC1091
-  . ./.env
-  set +a
-fi
+# shellcheck source=scripts/lib/load-env.sh
+. scripts/lib/load-env.sh
+load_env .env
 
 VENV="${VENV:-$HOME/.venvs/creatorstudio}"
 PY="$VENV/bin/python"

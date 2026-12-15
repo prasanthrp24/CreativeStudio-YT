@@ -2,7 +2,9 @@
 # Show whether the local API, worker and web UI are up.   (make status)
 set -uo pipefail
 cd "$(dirname "$0")/.."
-if [ -f .env ]; then set -a; . ./.env; set +a; fi
+# shellcheck source=scripts/lib/load-env.sh
+. scripts/lib/load-env.sh
+load_env .env
 
 VENV="${VENV:-$HOME/.venvs/creatorstudio}"
 export CS_WORKSPACE_DIR="${CS_WORKSPACE_DIR:-$HOME/CreatorStudio/workspace}"
