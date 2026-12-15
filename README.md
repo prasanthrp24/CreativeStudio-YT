@@ -68,7 +68,8 @@ flowchart TD
 
 ## Getting Started
 
-> Status: foundation (CS-002 to CS-005). Projects, a durable job queue and a sample render job work; studio
+> Status: foundation (CS-002 to CS-006). Projects, a durable job queue, a sample render job and the research/text
+> AI providers work; studio
 > features (research, script, storyboard, timeline) are not implemented yet. Everything runs locally, without
 > Docker ([ADR-0005](docs/adr/0005-local-runtime.md)).
 
@@ -104,6 +105,11 @@ API so far (details at `/docs`):
 
 Background jobs: [ADR-0004](docs/adr/0004-job-queue.md).
 
+Providers ([ADR-0006](docs/adr/0006-providers.md)): YouTube Data API (public metadata, with quota tracking and
+cache) and any OpenAI-compatible text AI, by default a local `llama-server` (`make text-model`, `make text-server`).
+Calls that leave the machine are off until `CS_ALLOW_EXTERNAL_PROVIDERS=true`. Check them with
+`make providers-check`.
+
 ## Repository Structure
 
 ```
@@ -111,12 +117,12 @@ apps/web/            React + TypeScript + Vite UI
 apps/api/            FastAPI application
 apps/worker/         Background worker: job loop and handlers (FFmpeg helpers for now)
 packages/core/       Shared settings, logging, workspace, database (SQLAlchemy, Alembic) and job queue
-packages/providers/  AI and research provider adapters (planned)
+packages/providers/  Research (YouTube) and text AI provider adapters
 packages/media/      FFmpeg and timeline rendering (planned)
 skills/              Reviewed agent skill manifests (planned)
 requirements/        Pinned Python dependencies
 tests/               Python unit tests and the local smoke test (tests/e2e/smoke.sh)
 docs/                Architecture (ADD), ADRs, development guides
-scripts/             dev.sh (run everything), status.sh, lock-python.sh, benchmarks/
-Makefile             setup, dev, status, test, smoke
+scripts/             dev.sh (run everything), status.sh, text-model.sh, text-server.sh, lock-python.sh, benchmarks/
+Makefile             setup, dev, status, test, smoke, text-server, providers-check
 ```

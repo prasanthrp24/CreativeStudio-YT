@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Environment = Literal["development", "test", "production"]
@@ -50,6 +50,27 @@ class Settings(BaseSettings):
     # Media tools, resolved on PATH unless set to an absolute path.
     ffmpeg_path: str = "ffmpeg"
     ffprobe_path: str = "ffprobe"
+
+    # Providers (see docs/adr/0006-providers.md). Calls that leave this machine are
+    # off until this is true. Local text servers on 127.0.0.1 are always allowed.
+    allow_external_providers: bool = False
+
+    # YouTube Data API v3: public metadata only. The key stays in .env.
+    youtube_api_key: SecretStr | None = None
+    youtube_daily_quota: int = Field(default=10_000, ge=1)
+    research_cache_hours: float = Field(default=24.0, ge=0)
+
+    # Text generation through any OpenAI-compatible server (llama-server, Ollama, hosted).
+    text_base_url: str = "http://127.0.0.1:8088/v1"
+    text_model: str = "local"
+    text_api_key: SecretStr | None = None
+    text_timeout_seconds: float = Field(default=300.0, gt=0)
+    text_max_retries: int = Field(default=2, ge=0, le=5)
+
+    @field_validator("youtube_api_key", "text_api_key", mode="before")
+    @classmethod
+    def _blank_is_none(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
 
     def resolved_database_url(self) -> str:
         if self.database_url:

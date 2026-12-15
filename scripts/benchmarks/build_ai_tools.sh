@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Build whisper.cpp and llama.cpp from pinned upstream releases (CPU only).
+# llama-server is the local text AI server used by CreatorStudio (make text-server).
 # Used instead of Homebrew on macOS 12, where Homebrew's llama.cpp pulls in
 # LLVM, Rust and Node source builds. Needs: git, cmake, a C++17 compiler.
 #
@@ -27,6 +28,6 @@ build() { # build <name> <repo> <tag> <targets...>
   for target in "$@"; do cp "$src/build/bin/$target" "$TOOLS/bin/"; done
 }
 
-build llama.cpp ggml-org/llama.cpp "$LLAMA_TAG" llama-bench llama-cli
+build llama.cpp ggml-org/llama.cpp "$LLAMA_TAG" llama-bench llama-cli llama-server
 build whisper.cpp ggml-org/whisper.cpp "$WHISPER_TAG" whisper-cli
 ls -l "$TOOLS/bin"

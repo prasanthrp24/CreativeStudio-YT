@@ -164,3 +164,27 @@ class Asset(Base):
     version: Mapped[int] = mapped_column(Integer, default=1)
     details: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)  # model, seed, tool...
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+
+
+class ProviderUsage(Base):
+    """Units spent per provider per quota day (YouTube resets at midnight Pacific)."""
+
+    __tablename__ = "provider_usage"
+    __table_args__ = (CheckConstraint("units >= 0", name="units_non_negative"),)
+
+    provider: Mapped[str] = mapped_column(String(32), primary_key=True)
+    day: Mapped[str] = mapped_column(String(10), primary_key=True)  # YYYY-MM-DD
+    units: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow, onupdate=utcnow)
+
+
+class ProviderCache(Base):
+    """Cached provider responses, so repeating a request costs nothing."""
+
+    __tablename__ = "provider_cache"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)  # SHA-256 of the request
+    provider: Mapped[str] = mapped_column(String(32))
+    response: Mapped[Any] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime(), index=True)
